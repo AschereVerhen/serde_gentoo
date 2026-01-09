@@ -141,6 +141,26 @@ impl<'a> Serialize for Line<'a> {
         return serializer.serialize_str(&line);
     }
 }
+
+struct LineOwned {
+    operator: Op,
+    family_name: String,
+    package_name: String,
+    version: Option<String>,
+    flags: Vec<String>,
+}
+impl<'a> From<Line<'a>> for LineOwned {
+    fn from(line: Line<'a>) -> Self {
+        Self {
+            operator: line.operator,
+            family_name: line.family_name.to_string(),
+            package_name: line.package_name.to_string(),
+            version: line.version.map(|x| x.to_string()),
+            flags: line.flags.iter().map(|x| x.to_string()).collect(),
+        }
+    }
+}
+
 #[derive(Debug)]
 struct File<'a> {
     lines: Vec<Line<'a>>
@@ -331,7 +351,8 @@ fn main() {
     [
       ">=dev-lang/rust-1.75.0 llvm clippy",
       "sys-libs/glibc static",
-      "=dev-util/rust-rover-1.0.0"
+      "=dev-util/rust-rover-1.0.0",
+      "dev-lang/rüst"
     ]
     "#;
     let json_comment = "[\"# INVALID LINE\"]";
